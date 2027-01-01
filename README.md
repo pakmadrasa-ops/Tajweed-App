@@ -32,6 +32,8 @@ Everything runs offline. Audio stays on the phone unless the reader chooses to s
 
 The `preview` build profile creates an APK for direct installation and sharing. You need Node.js 20+ and an [Expo account](https://expo.dev/signup).
 
+You can also [download the prebuilt APK](https://github.com/pakmadrasa-ops/Tajweed-App/releases/latest/download/tilawah.apk). It is debug-signed for testing and sideloading, not for Google Play publishing.
+
 ```sh
 git clone https://github.com/pakmadrasa-ops/Tajweed-App.git
 cd Tajweed-App
