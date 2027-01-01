@@ -17,7 +17,9 @@
 <p align="center">
   <img src="docs/images/Follow.png" width="29%" alt="Surah Al-Mulk following along word by word with the current word highlighted">
   &nbsp;
-  <img src="docs/images/mistake.png" width="29%" alt="Mistake sheet showing a skipped passage and the expected word">
+  <img src="docs/images/Settings.png" width="29%" alt="App settings">
+  &nbsp;
+  <img src="docs/images/Hide.png" width="29%" alt="Hide mode revealing words as they are recited with a Hint button">
 </p>
 
 Tajweed App is derived from [Tilawa](https://github.com/yazinsai/tilawa-app), the reference app for [`@tilawa/core`](https://github.com/yazinsai/tilawa). It builds on Tilawa's offline recitation following and mistake detection, and supports reading the Quran in IndoPak script.
