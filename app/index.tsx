@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { rise, sink } from "../src/ui/motion";
@@ -45,6 +45,23 @@ const BAR = 86;
 /** How long a new mistake's card stays up. */
 const ALERT_MS = 4_000;
 
+const RecitationFollower = memo(function RecitationFollower({
+  pager,
+  pageRef,
+}: {
+  pager: { current: PagerHandle | null };
+  pageRef: { current: number };
+}) {
+  const current = useRecite((s) => s.current);
+  const holding = useRecite((s) => !!s.hold);
+  useEffect(() => {
+    if (current === undefined) return;
+    const p = quran.pageOfG(holding ? current : current + 1);
+    if (p !== pageRef.current) pager.current?.follow(p);
+  }, [current, holding, pager, pageRef]);
+  return null;
+});
+
 export default function Reader() {
   const { c } = useColors();
   const { t, rtl, num, lang } = useI18n();
@@ -80,7 +97,6 @@ export default function Reader() {
   const status = useRecite((s) => s.status);
   const error = useRecite((s) => s.error);
   const paused = useRecite((s) => s.paused);
-  const current = useRecite((s) => s.current);
   const hide = useRecite((s) => s.hide);
   const alertId = useRecite((s) => s.alert?.id);
   const alerted = useRecite((s) => (s.alert ? s.mistakes.get(s.alert.id) : undefined));
@@ -111,17 +127,10 @@ export default function Reader() {
   }, [params.page, params.hide, params.at]);
 
   // Keep the word to recite next in view: the page turns on its last word. A Teacher mode hold keeps its own page.
-  const holding = !!hold;
   const pageRef = useRef(page);
   useEffect(() => {
     pageRef.current = page;
   }, [page]);
-  useEffect(() => {
-    if (current === undefined) return;
-    const p = quran.pageOfG(holding ? current : current + 1);
-    if (p !== pageRef.current) pager.current?.follow(p);
-  }, [current, holding]);
-
   useReadingTime(page, reciting);
 
   // A new mistake's card goes after a few seconds; a newer mistake starts the count again.
@@ -223,6 +232,7 @@ export default function Reader() {
         // A new width (the iPad turned) starts the pager again at its page: its scroll offset belongs to the old width.
         <PageView key={`page ${width}`} ref={pager} page={page} frame={frame} cover={cover} c={c} onPage={setPage} onTap={toggleChrome} onMistake={openMistake} />
       )}
+      <RecitationFollower pager={pager} pageRef={pageRef} />
       {/* Scrolled text never shows under the status bar. */}
       <View style={[styles.statusBar, { height: insets.top, backgroundColor: c.paper }]} pointerEvents="none" />
       {chrome && !reciting && (

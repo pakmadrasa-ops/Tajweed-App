@@ -2,7 +2,7 @@
 import { memo, useCallback, useRef, useState } from "react";
 import { PixelRatio, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import { quran } from "../quran/data";
+import { basmala, quran } from "../quran/data";
 import { fonts } from "../ui/theme";
 import type { Palette } from "../ui/theme";
 import { Word } from "./Word";
@@ -59,8 +59,6 @@ export const JustifiedLine = memo(function JustifiedLine({ tokens, ink, width, h
   );
 });
 
-const BASMALA = quran.ayahs[0].words.join(" ");
-
 /**
  * A surah's opening: its name in a long pointed frame, as the printed Mushaf sets it. The one ornament on the page.
  */
@@ -93,7 +91,7 @@ export const SurahHeader = memo(function SurahHeader({ surah, size, height, c }:
 export const Basmala = memo(function Basmala({ size, height, c }: { size: number; height: number; c: Palette }) {
   return (
     <View style={[styles.center, { height }]}>
-      <Text style={[styles.span, { fontSize: size, lineHeight: height, color: c.ink }]}>{BASMALA}</Text>
+      <Text style={[styles.span, styles.basmala, { fontSize: size, lineHeight: height, color: c.ink }]}>{basmala}</Text>
     </View>
   );
 });
@@ -101,6 +99,7 @@ export const Basmala = memo(function Basmala({ size, height, c }: { size: number
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
   center: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  basmala: { fontFamily: fonts.quran, writingDirection: "rtl", textAlign: "center" },
   // Spans the row: sized to its own measured width, Android's measure of this font can come up short and push the last
   // word onto a second line that the row's height cuts off.
   span: { flex: 1, fontFamily: fonts.quran, textAlign: "center" },

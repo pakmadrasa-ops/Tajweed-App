@@ -4,7 +4,7 @@ import Slider from "@react-native-community/slider";
 import { useEffect, useState } from "react";
 import { I18nManager, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { quran } from "../quran/data";
+import { basmalaPreview, quran } from "../quran/data";
 import { CHECKING_PRESETS, enabledGroups, isPronunciation } from "../recite/pronunciation";
 import { useRecite } from "../recite/store";
 import type { MarkKind, Mistake } from "../recite/state";
@@ -133,7 +133,7 @@ export function DisplaySheet({ visible, onClose, clips, onFeedClip }: { visible:
         <View style={{ gap: 6 }}>
           <Text style={[ts.label, { color: c.muted }]}>{t.fontSize}</Text>
           <Text style={{ fontFamily: fonts.quran, fontSize, lineHeight: fontSize * 2, color: c.ink, textAlign: "center" }}>
-            {quran.ayahs[0].words.slice(0, 2).join(" ")}
+            {basmalaPreview}
           </Text>
           <Slider
             minimumValue={20}

@@ -2,13 +2,20 @@ import { act, render, screen } from "@testing-library/react-native";
 import { createRef } from "react";
 import { arabicDigits } from "../../quran";
 import { palettes } from "../../ui/theme";
-import { ContinuousView } from "../ContinuousView";
+import { ContinuousView, flowRows } from "../ContinuousView";
 import type { PagerHandle } from "../PageView";
 
 jest.mock("react-native-svg", () => ({ __esModule: true, default: () => null, Circle: () => null, Path: () => null }));
 
 /** The page numbers continuous mode draws at the start of each Mushaf page, in list order. */
 const folios = () => screen.getAllByText(/^[٠-٩]+$/).map((e) => e.props.children);
+
+test("continuous flow justifies full rows and keeps the last row natural", () => {
+  expect(flowRows([1, 2, 3, 4], [30, 30, 30, 20], 70, 5)).toEqual([
+    [1, 2],
+    [3, 4],
+  ]);
+});
 
 test("an explicit jump lands on its page even when that page is already loaded", async () => {
   const pager = createRef<PagerHandle>();

@@ -1,7 +1,7 @@
 import type { WordRef } from "@tilawa/core";
-import type { Ayah, LayoutData, QuranData } from "./types";
+import type { Ayah, LayoutData, QuranData, WordGroups } from "./types";
 
-export type { Ayah, Line, LayoutData, QuranData, Surah } from "./types";
+export type { Ayah, Line, LayoutData, QuranData, Surah, WordGroups } from "./types";
 
 /** Largest i with key(i) <= x, over a sorted array; -1 when x is before the first. */
 function floorIndex(n: number, key: (i: number) => number, x: number): number {
@@ -27,17 +27,33 @@ export const tokenG = (token: number) => (token < 0 ? ~token : token);
 export type Quran = ReturnType<typeof indexQuran>;
 
 /** Lookups between SDK word positions, global word indexes, āyāt and pages. Pages are 1-based like the Mushaf. */
-export function indexQuran(data: QuranData, layout: LayoutData) {
+export function indexQuran(data: QuranData, layout: LayoutData, wordGroups: WordGroups = {}) {
   const { surahs, ayahs } = data;
   const surahFirstAyah: number[] = [];
   ayahs.forEach((a, i) => {
     if (a.a === 1) surahFirstAyah[a.s] = i;
   });
+  const groups = new Map<string, number[]>();
+  ayahs.forEach((a, i) => {
+    const id = `${a.s}:${a.a}`;
+    const ends = wordGroups[id] ?? a.words.map((_, n) => n + 1);
+    let previous = 0;
+    for (const end of ends) {
+      if (!Number.isInteger(end) || end < previous || end > a.words.length) throw new Error(`Invalid display-word grouping for ${id}`);
+      previous = end;
+    }
+    if (previous !== a.words.length) throw new Error(`Display-word grouping does not cover ${id}`);
+    const expected = ayahs[i + 1] ? ayahs[i + 1].g0 - a.g0 : ends.length;
+    if (ends.length !== expected) throw new Error(`Display-word grouping has the wrong SDK word count for ${id}`);
+    groups.set(id, ends);
+  });
+  for (const id of Object.keys(wordGroups)) if (!groups.has(id)) throw new Error(`Display-word grouping references unknown āyah ${id}`);
+  const groupsOf = (a: Ayah) => groups.get(`${a.s}:${a.a}`)!;
   const pageCount = layout.pages.length;
   const pageWords = layout.pages.map((p) => p.lines.flatMap((l) => (l.kind === "text" ? l.tokens.filter((t) => t >= 0) : [])));
   const pageFirstG = pageWords.map((w) => w[0]);
   const last = ayahs[ayahs.length - 1];
-  const wordCount = last.g0 + last.words.length;
+  const wordCount = last.g0 + groupsOf(last).length;
 
   const ayahIndexOfG = (g: number) => floorIndex(ayahs.length, (i) => ayahs[i].g0, g);
   const ayahOfG = (g: number): Ayah => ayahs[ayahIndexOfG(g)];
@@ -55,12 +71,22 @@ export function indexQuran(data: QuranData, layout: LayoutData) {
     juzStartPage: data.juzStartPage,
     ayahAt,
     ayahOfG,
-    /** Display text of a word. */
+    sdkWordCount: (a: Ayah) => groupsOf(a).length,
+    /** Display-script parts aligned to one SDK word position. */
+    wordParts: (g: number) => {
+      const a = ayahOfG(g);
+      const local = g - a.g0;
+      const ends = groupsOf(a);
+      return a.words.slice(local === 0 ? 0 : ends[local - 1], ends[local]);
+    },
+    /** Display text of an SDK word position, including script words grouped into that position. */
     wordText: (g: number) => {
       const a = ayahOfG(g);
-      return a.words[g - a.g0];
+      const local = g - a.g0;
+      const ends = groupsOf(a);
+      return a.words.slice(local === 0 ? 0 : ends[local - 1], ends[local]).join(" ");
     },
-    /** The āyah-end rosette: U+06DD and the āyah number, which the Mushaf font draws as one glyph. */
+    /** U+06DD and the āyah number; the reader centers the number over the font's rosette glyph. */
     markerText: (g: number) => `۝${arabicDigits(ayahOfG(g).a)}`,
     /** SDK word position (1-based `word`) of `g`. */
     refOf(g: number): WordRef | null {
@@ -71,7 +97,7 @@ export function indexQuran(data: QuranData, layout: LayoutData) {
     /** `g` of an SDK word position, or null when it isn't in the data. */
     gOf(ref: WordRef): number | null {
       const a = ayahAt(ref.surah, ref.ayah);
-      if (!a || ref.word < 1 || ref.word > a.words.length) return null;
+      if (!a || ref.word < 1 || ref.word > groupsOf(a).length) return null;
       return a.g0 + ref.word - 1;
     },
     /** First and last word `g` laid out on a page. */
@@ -88,6 +114,6 @@ export function indexQuran(data: QuranData, layout: LayoutData) {
     juzOfPage: (page: number) => ayahOfG(pageFirstG[page - 1]).juz,
     surahOfPage: (page: number) => surahs[ayahOfG(pageFirstG[page - 1]).s - 1],
     /** The last `g` of an āyah. */
-    ayahEndG: (a: Ayah) => a.g0 + a.words.length - 1,
+    ayahEndG: (a: Ayah) => a.g0 + groupsOf(a).length - 1,
   };
 }

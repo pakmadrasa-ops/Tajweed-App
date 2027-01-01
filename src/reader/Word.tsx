@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
 import type { ComponentRef } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
 import { reciteStore, useWordFlags } from "../recite/store";
@@ -30,11 +30,10 @@ export type WordProps = {
 /**
  * Android's ReactTextView falls into TextView.onDraw() on first draw and after every setText/color update (Fabric
  * applies state/padding after layout, leaving mLayout null), and TextView.onDraw() clips strictly to
- * [compoundPaddingLeft .. width - compoundPaddingRight] — ignoring paddingHorizontal. DigitalKhatt glyphs overhang
- * their advance width by up to +0.250em on the right (initial كـ) and +0.259em on the left (word-end tanwin and waqf
- * marks). Flanking each word on Android with two non-breaking spaces in the bundled display font (Bricolage Grotesque,
- * NBSP advance = 0.208em) at 0.75× font size widens the TextLayout itself by 0.312em on each side without touching
- * DigitalKhatt's Arabic shaping or vertical metrics, and negative marginHorizontal pulls the box back to exact width.
+ * [compoundPaddingLeft .. width - compoundPaddingRight] — ignoring paddingHorizontal. Flanking each word on Android
+ * with two non-breaking spaces in the bundled display font (Bricolage Grotesque, NBSP advance = 0.208em) at 0.75×
+ * font size widens the TextLayout itself by 0.312em on each side without changing the Quran font's Arabic shaping or
+ * vertical metrics, and negative marginHorizontal pulls the box back to exact width.
  */
 const GUARD = "\u00A0\u00A0";
 const GUARD_SCALE = 0.75;
@@ -74,7 +73,8 @@ export const Word = memo(function Word({ g, text, marker, size, lineHeight, c, o
   const guardWidth = android ? size * GUARD_WIDTH : 0;
   const guardStyle = android ? { fontFamily: fonts.display, fontSize: size * GUARD_SCALE } : undefined;
   const inkHeight = Math.max(lineHeight, size * INK_HEIGHT);
-  const duration = motion.reduced ? 0 : 160;
+  const duration = motion.reduced ? 0 : 80;
+  const markerNumberLineHeight = size * 0.42;
   return (
     <View
       ref={box}
@@ -94,34 +94,70 @@ export const Word = memo(function Word({ g, text, marker, size, lineHeight, c, o
       {f & W.pointed ? (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.box, styles.pointed, { borderColor: note ? c.note : c.checker }]} />
       ) : null}
-      <Animated.Text
-        onPress={mistake && onMistake ? () => onMistake(g) : undefined}
-        accessibilityRole={mistake ? "button" : undefined}
-        accessibilityLabel={mistake && hidden ? hiddenMistake : android ? text : undefined}
-        accessibilityHint={note ? noteHint : undefined}
-        style={[
-          styles.text,
-          {
-            fontSize: size,
-            lineHeight: inkHeight,
-            color,
-            marginVertical: (lineHeight - inkHeight) / 2,
-            marginHorizontal: android ? -guardWidth : 0,
-            transitionProperty: "color",
-            transitionDuration: duration,
-          },
-        ]}
-      >
-        {android ? (
-          <>
-            <Text style={guardStyle}>{GUARD}</Text>
-            {text}
-            <Text style={guardStyle}>{GUARD}</Text>
-          </>
-        ) : (
-          text
-        )}
-      </Animated.Text>
+      {marker ? (
+        <Pressable
+          disabled={!mistake || !onMistake}
+          onPress={mistake && onMistake ? () => onMistake(g) : undefined}
+          accessibilityRole={mistake ? "button" : undefined}
+          accessibilityLabel={mistake && hidden ? hiddenMistake : android ? text : undefined}
+          accessibilityHint={note ? noteHint : undefined}
+          accessibilityElementsHidden={unreachable}
+          importantForAccessibility={unreachable ? "no-hide-descendants" : "auto"}
+          style={[styles.marker, { width: size * 0.68, height: inkHeight, marginVertical: (lineHeight - inkHeight) / 2 }]}
+        >
+          <Animated.Text
+            pointerEvents="none"
+            style={[styles.markerGlyph, { fontSize: size, lineHeight: inkHeight, color, transitionProperty: "color", transitionDuration: duration }]}
+          >
+            {"۝"}
+          </Animated.Text>
+          <Animated.Text
+            pointerEvents="none"
+            style={[
+              styles.markerNumber,
+              {
+                top: (inkHeight - markerNumberLineHeight) / 2 + size * 0.17,
+                fontSize: size * 0.32,
+                lineHeight: markerNumberLineHeight,
+                color,
+                transitionProperty: "color",
+                transitionDuration: duration,
+              },
+            ]}
+          >
+            {text.slice(1)}
+          </Animated.Text>
+        </Pressable>
+      ) : (
+        <Animated.Text
+          onPress={mistake && onMistake ? () => onMistake(g) : undefined}
+          accessibilityRole={mistake ? "button" : undefined}
+          accessibilityLabel={mistake && hidden ? hiddenMistake : android ? text : undefined}
+          accessibilityHint={note ? noteHint : undefined}
+          style={[
+            styles.text,
+            {
+              fontSize: size,
+              lineHeight: inkHeight,
+              color,
+              marginVertical: (lineHeight - inkHeight) / 2,
+              marginHorizontal: android ? -guardWidth : 0,
+              transitionProperty: "color",
+              transitionDuration: duration,
+            },
+          ]}
+        >
+          {android ? (
+            <>
+              <Text style={guardStyle}>{GUARD}</Text>
+              {text}
+              <Text style={guardStyle}>{GUARD}</Text>
+            </>
+          ) : (
+            text
+          )}
+        </Animated.Text>
+      )}
       {note ? (
         <Underline kind="line" color={c.note} size={size} />
       ) : mistake ? (
@@ -169,6 +205,9 @@ export function Underline({ kind, color, size }: { kind: "wave" | "line" | "dots
 const styles = StyleSheet.create({
   box: { borderRadius: 7 },
   pointed: { borderWidth: 2 },
+  marker: { alignItems: "center", justifyContent: "center" },
+  markerGlyph: { position: "absolute", left: 0, right: 0, textAlign: "center", fontFamily: fonts.quran },
+  markerNumber: { position: "absolute", left: 0, right: 0, textAlign: "center", textAlignVertical: "center", includeFontPadding: false, fontFamily: fonts.quran },
   text: { fontFamily: fonts.quran, textAlign: "center" },
   under: { position: "absolute", left: "8%", right: "8%" },
 });

@@ -15,6 +15,9 @@ export type Ayah = { s: number; a: number; page: number; juz: number; g0: number
 
 export type QuranData = { surahs: Surah[]; ayahs: Ayah[]; juzStartPage: number[] };
 
+/** Exclusive display-word ends for each SDK word, keyed by "surah:ayah". */
+export type WordGroups = Record<string, number[]>;
+
 /** A token ≥ 0 is a word's `g`. A token < 0 is the āyah-end marker of the āyah whose last word is `~token`. */
 export type Line =
   | { kind: "surah"; surah: number }

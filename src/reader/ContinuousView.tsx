@@ -11,7 +11,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { quran } from "../quran/data";
 import { arabicDigits } from "../quran";
 import { useI18n } from "../ui/i18n";
-import type { Palette } from "../ui/theme";
+import { fonts, type Palette } from "../ui/theme";
 import { Basmala, SurahHeader, Tokens } from "./lines";
 import type { Ink } from "./lines";
 import { inView, offsetOf, setFollower, setRevealer } from "./follow";
@@ -40,6 +40,87 @@ function blocksOf(page: number): Block[] {
 }
 
 const pagesIn = ([from, to]: [number, number]) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+/** Greedily reflow tokens, leaving a short final line natural rather than spreading it edge to edge. */
+export function flowRows(tokens: readonly number[], widths: readonly number[], width: number, gap: number): number[][] {
+  const rows: number[][] = [];
+  let row: number[] = [];
+  let used = 0;
+  tokens.forEach((token, i) => {
+    const wordWidth = widths[i];
+    if (row.length && used + gap + wordWidth > width) {
+      rows.push(row);
+      row = [];
+      used = 0;
+    }
+    if (row.length) used += gap;
+    row.push(token);
+    used += wordWidth;
+  });
+  if (row.length) rows.push(row);
+  return rows;
+}
+
+function FlowText({ tokens, ink }: { tokens: number[]; ink: Ink }) {
+  const [width, setWidth] = useState(0);
+  const [measurement, setMeasurement] = useState<{ key: string; size: number; widths: number[] }>();
+  const widths = useRef(new Map<number, { size: number; width: number }>());
+  const measuredKey = useRef<string | undefined>(undefined);
+  const gap = ink.size * 0.12;
+  const key = tokens.join(",");
+  const rows = useMemo(() => {
+    if (width <= 0 || measurement?.key !== key) return undefined;
+    return flowRows(tokens, measurement.widths.map((measured) => (measured * ink.size) / measurement.size), width, gap);
+  }, [gap, ink.size, key, measurement, tokens, width]);
+  const onWidth = useCallback(
+    (i: number, next: number) => {
+      const token = tokens[i];
+      if (token === undefined) return;
+      widths.current.set(token, { size: ink.size, width: next });
+      if (measuredKey.current !== key) {
+        const measuredWidths: number[] = [];
+        for (const item of tokens) {
+          const measured = widths.current.get(item);
+          if (!measured) return;
+          measuredWidths.push(measured.width);
+        }
+        measuredKey.current = key;
+        setMeasurement({ key, size: ink.size, widths: measuredWidths });
+      }
+    },
+    [ink.size, key, tokens],
+  );
+  const onLayout = useCallback((event: { nativeEvent: { layout: { width: number } } }) => {
+    const next = event.nativeEvent.layout.width;
+    setWidth((previous) => (Math.abs(previous - next) < 0.5 ? previous : next));
+  }, []);
+  return (
+    <View style={styles.flow} onLayout={onLayout}>
+      {rows ? (
+        rows.map((row, i) => (
+          <View
+            key={row[0]}
+            style={[
+              styles.flowLine,
+              {
+                width,
+                height: ink.lineHeight,
+                columnGap: gap,
+                justifyContent: i === rows.length - 1 ? "center" : "space-between",
+              },
+            ]}
+          >
+            <Tokens tokens={row} ink={ink} />
+          </View>
+        ))
+      ) : (
+        <View style={[styles.measureFlow, { columnGap: gap }]}>
+          <Tokens tokens={tokens} ink={ink} onWidth={onWidth} />
+        </View>
+      )}
+    </View>
+  );
+}
 
 type Props = { page: number; frame: Frame; size: number; c: Palette; onPage: (page: number) => void; onTap: () => void; onMistake: (g: number) => void };
 
@@ -150,9 +231,7 @@ const ContinuousPage = memo(function ContinuousPage({ page, ink, onTap }: { page
         ) : b.kind === "basmala" ? (
           <Basmala key={i} size={size} height={size * 2.3} c={c} />
         ) : (
-          <View key={i} style={[styles.flow, { columnGap: size * 0.12 }]}>
-            <Tokens tokens={b.tokens} ink={ink} />
-          </View>
+          <FlowText key={i} tokens={b.tokens} ink={ink} />
         ),
       )}
     </Pressable>
@@ -163,6 +242,8 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: 18 },
   mark: { flexDirection: "row", alignItems: "center", gap: 10, marginVertical: 10, paddingHorizontal: 40 },
   hair: { flex: 1, height: StyleSheet.hairlineWidth },
-  folio: { fontSize: 12, fontVariant: ["tabular-nums"] },
-  flow: { flexDirection: "row", flexWrap: "wrap", direction: "rtl", justifyContent: "flex-start" },
+  folio: { fontFamily: fonts.quran, fontSize: 12, fontVariant: ["tabular-nums"] },
+  flow: { width: "100%" },
+  measureFlow: { flexDirection: "row", flexWrap: "wrap", direction: "rtl", width: "100%" },
+  flowLine: { flexDirection: "row", alignItems: "center", direction: "rtl" },
 });

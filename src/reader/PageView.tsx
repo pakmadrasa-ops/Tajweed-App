@@ -11,7 +11,7 @@ import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, w
 import { scheduleOnRN } from "react-native-worklets";
 import { quran } from "../quran/data";
 import { arabicDigits } from "../quran";
-import type { Palette } from "../ui/theme";
+import { fonts, type Palette } from "../ui/theme";
 import { useReducedMotion } from "../ui/motion";
 import { Curl, Leaf, Spine } from "./PageTurn";
 import { Basmala, JustifiedLine, SurahHeader } from "./lines";
@@ -318,5 +318,5 @@ function Zoomable({
 const styles = StyleSheet.create({
   body: { flex: 1 },
   short: { justifyContent: "center" },
-  folio: { textAlign: "center", fontSize: 13, fontVariant: ["tabular-nums"] },
+  folio: { fontFamily: fonts.quran, textAlign: "center", fontSize: 13, fontVariant: ["tabular-nums"] },
 });

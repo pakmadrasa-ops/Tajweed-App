@@ -68,11 +68,13 @@ export const palettes = {
 
 export type Palette = (typeof palettes)["light"];
 
+const quranFamily = Platform.select({ ios: "Al Qalam Quran Majeed Web2_D", default: "AlQalamQuranMajeedWeb_v1" });
+
 export const fonts = {
-  /** The Mushaf face: DigitalKhatt New Madina draws the āyah rosette from U+06DD + digits. */
-  quran: Platform.select({ ios: "DigitalKhatt New Madina", default: "DigitalKhatt-NewMadina" }),
-  arabic: "IBMPlexSansArabic-Regular",
-  arabicBold: "IBMPlexSansArabic-SemiBold",
+  /** Shared Mushaf and Arabic UI face, bundled from AlQalamQuranMajeedWeb_v1.ttf. */
+  quran: quranFamily,
+  arabic: quranFamily,
+  arabicBold: quranFamily,
   /** Titles and figures in English: tilawa.dev's face. Loaded by the root layout. */
   display: "BricolageGrotesque-SemiBold",
 };
@@ -97,8 +99,8 @@ export function useColors() {
 }
 
 /**
- * UI type. English: the system face for reading, Bricolage Grotesque for titles and figures. Arabic: IBM Plex Sans
- * Arabic throughout. Sizes follow Dynamic Type.
+ * UI type. English: the system face for reading, Bricolage Grotesque for titles and figures. Arabic uses the
+ * bundled Al Qalam Quran Majeed face throughout. Sizes follow Dynamic Type.
  */
 export function type(rtl: boolean) {
   const regular = rtl ? { fontFamily: fonts.arabic } : {};

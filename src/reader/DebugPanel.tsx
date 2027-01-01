@@ -258,5 +258,5 @@ const styles = StyleSheet.create({
   label: { width: 72, fontFamily: fonts.arabic, fontSize: 13, lineHeight: 22 },
   small: { fontFamily: fonts.arabic, fontSize: 13, lineHeight: 22 },
   empty: { padding: 12 },
-  badge: { minWidth: 20, paddingHorizontal: 6, borderRadius: 10, overflow: "hidden", textAlign: "center", fontSize: 12, lineHeight: 20, fontWeight: "700" },
+  badge: { minWidth: 20, paddingHorizontal: 6, borderRadius: 10, overflow: "hidden", textAlign: "center", fontFamily: fonts.arabic, fontSize: 12, lineHeight: 20, fontWeight: "700" },
 });

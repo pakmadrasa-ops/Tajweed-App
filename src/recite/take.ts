@@ -366,7 +366,7 @@ function begin({ quran, page, sound, teacher, debug, source = microphone({ sound
       debugStore.add({ kind: "session", t: at, mode: session.mode, passage: range });
     }
     me.unsubscribe = session.subscribe((e) => {
-      if (__DEV__) devLog(e, session.mode, me.pushedMs);
+      if (__DEV__ && debug) devLog(e, session.mode, me.pushedMs);
       if (debug) {
         hear(me);
         note(me, e);

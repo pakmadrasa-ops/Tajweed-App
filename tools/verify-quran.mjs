@@ -8,6 +8,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 const { surahs, ayahs, juzStartPage } = read("assets/quran/quran.json");
 const { pages } = read("assets/quran/layout.json");
+const wordGroups = read("assets/quran/word-groups.json");
 
 const refPath = "node_modules/@tilawa/core/assets/ref-v6-45.json";
 if (!existsSync(join(ROOT, refPath))) throw new Error("verify-quran: no ref-v6-45.json; run npm install");
@@ -23,20 +24,29 @@ check(pages.length === 604, `${pages.length} pages, expected 604`);
 check(juzStartPage.length === 30, `juzStartPage has ${juzStartPage.length} entries, expected 30`);
 check(refAyahs.length === ayahs.length, `ref-v6-45 has ${refAyahs.length} ayahs`);
 
-// quran.json: ayahs in Quran order, g contiguous, one display word per SDK word.
+// quran.json: display words are grouped over the SDK word positions used by layout.json.
 let g = 0;
 const lastG = new Set();
 ayahs.forEach((a, i) => {
   const r = refAyahs[i];
+  const ends = wordGroups[`${a.s}:${a.a}`] ?? a.words.map((_, n) => n + 1);
+  let previous = 0;
   check(r && a.s === r.s && a.a === r.a, `ayah ${i}: ${a.s}:${a.a}, ref has ${r?.s}:${r?.a}`);
   check(a.g0 === g, `${a.s}:${a.a}: g0 ${a.g0}, expected ${g}`);
-  check(a.words.length === r?.w.length && a.words.every((w) => w.length), `${a.s}:${a.a}: ${a.words.length} display words for ${r?.w.length} SDK words`);
+  check(ends.length === r?.w.length, `${a.s}:${a.a}: ${ends.length} SDK word groups for ${r?.w.length} SDK words`);
+  check(a.words.every((w) => w.length), `${a.s}:${a.a}: empty display word`);
+  for (const end of ends) {
+    check(Number.isInteger(end) && end >= previous && end <= a.words.length, `${a.s}:${a.a}: invalid display-word end ${end}`);
+    previous = end;
+  }
+  check(previous === a.words.length, `${a.s}:${a.a}: display grouping covers ${previous} of ${a.words.length} words`);
   check(a.page >= 1 && a.page <= 604 && a.page >= (ayahs[i - 1]?.page ?? 1), `${a.s}:${a.a}: page ${a.page}`);
   check(a.juz >= 1 && a.juz <= 30 && a.juz >= (ayahs[i - 1]?.juz ?? 1), `${a.s}:${a.a}: juz ${a.juz}`);
-  g += a.words.length;
+  g += ends.length;
   lastG.add(g - 1);
 });
 const totalWords = g;
+for (const id of Object.keys(wordGroups)) check(ayahs.some((a) => `${a.s}:${a.a}` === id), `word grouping references unknown ayah ${id}`);
 surahs.forEach((s, i) => {
   const first = ayahs.findIndex((a) => a.s === s.n);
   check(s.n === i + 1 && ayahs.filter((a) => a.s === s.n).length === s.ayahs, `surah ${s.n}: ${s.ayahs} ayahs listed`);
@@ -47,7 +57,10 @@ juzStartPage.forEach((p, j) => check(p === ayahs.find((a) => a.juz === j + 1)?.p
 
 // layout.json: 15 lines a page (8 on pages 1 and 2), every SDK word exactly once and in order, one marker per ayah.
 const ayahOfG = new Array(totalWords);
-ayahs.forEach((a) => a.words.forEach((_, w) => (ayahOfG[a.g0 + w] = a)));
+ayahs.forEach((a) => {
+  const count = (wordGroups[`${a.s}:${a.a}`] ?? a.words.map((_, n) => n + 1)).length;
+  for (let w = 0; w < count; w++) ayahOfG[a.g0 + w] = a;
+});
 let next = 0, markers = 0, headers = 0, basmalas = 0, tokens = 0;
 pages.forEach(({ lines }, pi) => {
   const page = pi + 1;

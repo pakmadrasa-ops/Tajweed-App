@@ -16,9 +16,14 @@ The SDK's `WordRef.word` is **1-based**. `loadReferenceIndex` in `@tilawa/core` 
 | Word text | Embedded in those layout pages: QUL's Digital Khatt V2 script ([QUL quran-script 48](https://qul.tarteel.ai/resources/quran-script/48), word by word). QUL script 312 is KFGQPC Hafs, not DigitalKhatt. | same | same as above |
 | SDK words (ref-v2) | `assets/ref-v2.json` in the npm package [`@tilawa/core@1.0.0-rc.1`](https://www.npmjs.com/package/@tilawa/core) | sha256 `f236384ea91e81ad554ba2777bc4073c3ff41e34120343a8a474571c577b7727` | MIT |
 | Surah names (Arabic, transliterated), āyah counts, Meccan/Medinan, juz starts | [Tanzil `quran-data.js`](https://tanzil.net/res/text/metadata/quran-data.js) | Quran Metadata 1.0 | CC BY 3.0, Tanzil.info |
+| Runtime Quran font `assets/fonts/AlQalamQuranMajeedWeb_v1.ttf` | Font asset supplied with the project | Al Qalam Quran Majeed Web2_D | No license information is embedded in the font metadata |
 | Font `assets/fonts/DigitalKhatt-NewMadina.ttf` | `DigitalKhattNewMadina-VF.ttf` from [DigitalKhatt/typesetting release fonts-v0.1.0](https://github.com/DigitalKhatt/typesetting/releases/tag/fonts-v0.1.0) | fonts-v0.1.0, sha256 `9daf0806fc7f1b79acdfbd23f3e3ec5c31b6e006329117590e7f239b9a62753b` | SIL OFL 1.1. © 2020-2025 Amine Anane, © 2024-2025 Tarteel Inc. |
 
-**Credit line (About screen):** Mushaf layout and text from the Quranic Universal Library (Tarteel), after the King Fahd Complex Madina Mushaf (1421H). DigitalKhatt New Madina font by Amine Anane (SIL OFL 1.1). Surah metadata from Tanzil.info (CC BY 3.0).
+**Credits (About screen):** Mushaf layout and text from the Quranic Universal Library (Tarteel), after the King Fahd Complex Madina Mushaf (1421H). Al Qalam Quran Majeed Web2_D font. Surah metadata from Tanzil.info (CC BY 3.0).
+
+## Bismillah display
+
+The shared surah-opening Bismillah uses the Indo-Pak spelling embedded in āyah 27:30, with its waqf mark removed. Āyah 1:1 uses the same four display words in the same SDK positions.
 
 ## Mapping QUL words to SDK words
 

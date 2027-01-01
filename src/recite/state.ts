@@ -131,9 +131,9 @@ export const recitedSpans = (s: ReciteState, now: number): [number, number][] =>
  * A forward step this short is a walk: the tracker reports every word or two, so the words between are said. A longer
  * jump (a skipped āyah, a relocation) or a step back marks only where it lands, so skipped words stay hidden.
  */
-const WALK = 3;
+export const WALK = 3;
 /** How far back the first lock's evidence span may reach. */
-const SPAN = 12;
+export const SPAN = 12;
 /**
  * Hide mode is reciting from memory, in order: once locked, the take only moves forward, at most this many words at a
  * time (past WALK, the words between stay hidden: a skipped short āyah). A jump anywhere else (a repeated opening that sends the tracker to another āyah, a step back to repeat) is

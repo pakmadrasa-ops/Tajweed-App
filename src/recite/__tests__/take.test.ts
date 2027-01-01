@@ -458,7 +458,7 @@ describe("failures and interruptions", () => {
     sessions[0].gate = held.promise;
     source.feed(100); // this push is still being recognized when the take rolls on
     const last = quran.surahs[0].ayahs;
-    sessions[0].emit(locked(word(1, last, quran.ayahAt(1, last)!.words.length), 900));
+    sessions[0].emit(locked(word(1, last, quran.sdkWordCount(quran.ayahAt(1, last)!)), 900));
     await settle();
     expect(sessions).toHaveLength(2);
     sessions[0].fail = new Error("ORT failed");
@@ -533,7 +533,7 @@ describe("session handovers", () => {
     source.feed(1000);
     const last = quran.surahs[0].ayahs;
     // The tracker reaches Al-Fatiha's last word 400 ms in; 600 ms more audio is already queued on that session.
-    sessions[0].emit(locked(word(1, last, quran.ayahAt(1, last)!.words.length), 400));
+    sessions[0].emit(locked(word(1, last, quran.sdkWordCount(quran.ayahAt(1, last)!)), 400));
     await settle();
     expect(sessions).toHaveLength(2);
     expect(sessions[1].passage).toMatchObject({ surah: 2, fromAyah: 1 });
@@ -546,7 +546,7 @@ describe("a rollover during Stop", () => {
     await listening();
     source.feed(1000);
     const last = quran.surahs[0].ayahs;
-    const lastWord = word(1, last, quran.ayahAt(1, last)!.words.length);
+    const lastWord = word(1, last, quran.sdkWordCount(quran.ayahAt(1, last)!));
     // Recognized only while the session drains: the tracker reaches Al-Fatiha's last word 400 ms in.
     sessions[0].final = [locked(lastWord, 400)];
     await take.stopTake();
@@ -574,7 +574,7 @@ describe("reports cut from the take", () => {
   /** Rolls the take on into surah 2 at the live session's event time `atMs`. */
   const rollOver = async (atMs: number) => {
     const last = quran.surahs[0].ayahs;
-    sessions[0].emit(locked(word(1, last, quran.ayahAt(1, last)!.words.length), atMs));
+    sessions[0].emit(locked(word(1, last, quran.sdkWordCount(quran.ayahAt(1, last)!)), atMs));
     await settle();
     expect(sessions).toHaveLength(2);
   };
@@ -798,7 +798,7 @@ describe("free recitation fallback only at the start of a take", () => {
     expect(store.get().tracker).toBe("locked");
     // Al-Fātiḥah's last word rolls the take on into Al-Baqarah; the retired session's positions no longer count.
     const last = quran.surahs[0].ayahs;
-    sessions[0].emit(locked(word(1, last, quran.ayahAt(1, last)!.words.length), 900));
+    sessions[0].emit(locked(word(1, last, quran.sdkWordCount(quran.ayahAt(1, last)!)), 900));
     await settle();
     expect(sessions).toHaveLength(2);
     sessions[0].emit(lostAt(1_000));

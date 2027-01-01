@@ -9,7 +9,7 @@ import { motion } from "../src/ui/motion";
 import { Press } from "../src/ui/Press";
 import { Card, Divider, Screen, Section } from "../src/ui/Screen";
 import { SkyAt } from "../src/ui/Sky";
-import { radius, type as typeScale, useColors } from "../src/ui/theme";
+import { fonts, radius, type as typeScale, useColors } from "../src/ui/theme";
 import type { Palette } from "../src/ui/theme";
 
 const WEEKS = 12;
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   week: { gap: 4 },
   juzRows: { gap: 2 },
   juzRow: { flexDirection: "row", alignItems: "center", gap: 2 },
-  juzLabel: { fontSize: 10, fontVariant: ["tabular-nums"] },
+  juzLabel: { fontFamily: fonts.quran, fontSize: 10, fontVariant: ["tabular-nums"] },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: 14 },
   key: { flexDirection: "row", alignItems: "center", gap: 6 },
   swatch: { width: 10, height: 10, borderRadius: 3 },

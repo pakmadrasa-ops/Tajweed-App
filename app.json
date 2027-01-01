@@ -128,7 +128,7 @@
         "expo-font",
         {
           "fonts": [
-            "./assets/fonts/DigitalKhatt-NewMadina.ttf",
+            "./assets/fonts/AlQalamQuranMajeedWeb_v1.ttf",
             "./assets/fonts/IBMPlexSansArabic-Regular.ttf",
             "./assets/fonts/IBMPlexSansArabic-SemiBold.ttf"
           ]
