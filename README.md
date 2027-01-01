@@ -16,11 +16,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/follow.png" width="29%" alt="Surah Al-Mulk following along word by word with the current word highlighted">
+  <img src="docs/images/Follow.png" width="29%" alt="Surah Al-Mulk following along word by word with the current word highlighted">
   &nbsp;
-  <img src="docs/images/mistake.png" width="29%" alt="Mistake sheet showing a skipped passage and the expected word">
+  <img src="docs/images/Settings.png" width="29%" alt="Settings">
   &nbsp;
-  <img src="docs/images/hide.png" width="29%" alt="Hide mode revealing words as they are recited with a Hint button">
+  <img src="docs/images/Hide.png" width="29%" alt="Hide mode revealing words as they are recited with a Hint button">
 </p>
 
 I built Tilawa as the reference app for [`@tilawa/core`](https://github.com/yazinsai/tilawa) and put it here so you don't have to start from zero. Fork the whole app, or copy the recitation part into one you already have. The slow parts are done: getting ONNX Runtime to build on both platforms, clean microphone audio, phone calls mid-recitation, and moving from one surah to the next.
