@@ -2,53 +2,55 @@
   <img src="assets/images/icon.png" width="80" alt="">
 </p>
 
-<h1 align="center">Tilawa</h1>
+<h1 align="center">Tajweed App</h1>
 
 <p align="center">
-  <strong>Offline Quran recitation following and mistake detection for iOS and Android.</strong>
+  <strong>Offline Quran recitation following and mistake detection with IndoPak script support.</strong>
 </p>
 
 <p align="center">
-  <a href="https://apps.apple.com/app/id6843028659"><strong>App Store</strong></a> &nbsp; · &nbsp;
-  <a href="#android-beta"><strong>Android beta</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/yazinsai/tilawa">SDK</a> &nbsp; · &nbsp;
+  <a href="#build-an-android-apk"><strong>Build an Android APK</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/yazinsai/tilawa"><strong>SDK</strong></a> &nbsp; · &nbsp;
   <a href="https://tilawa.dev">tilawa.dev</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/follow.png" width="29%" alt="Surah Al-Mulk following along word by word with the current word highlighted">
+  <img src="docs/images/Follow.png" width="29%" alt="Surah Al-Mulk following along word by word with the current word highlighted">
   &nbsp;
   <img src="docs/images/mistake.png" width="29%" alt="Mistake sheet showing a skipped passage and the expected word">
-  &nbsp;
-  <img src="docs/images/hide.png" width="29%" alt="Hide mode revealing words as they are recited with a Hint button">
 </p>
 
-I built Tilawa as the reference app for [`@tilawa/core`](https://github.com/yazinsai/tilawa) and put it here so you don't have to start from zero. Fork the whole app, or copy the recitation part into one you already have. The slow parts are done: getting ONNX Runtime to build on both platforms, clean microphone audio, phone calls mid-recitation, and moving from one surah to the next.
+Tajweed App is derived from [Tilawa](https://github.com/yazinsai/tilawa-app), the reference app for [`@tilawa/core`](https://github.com/yazinsai/tilawa). It builds on Tilawa's offline recitation following and mistake detection, and supports reading the Quran in IndoPak script.
 
 Everything runs offline. Audio stays on the phone unless the reader chooses to send a report.
 
-## Run the app
+*The screenshots above show the upstream Tilawa app; this fork uses IndoPak script for Quran text.*
 
-Requires Node 20+, Xcode and CocoaPods for iOS, or Android Studio for Android. Expo Go won't work because the engine uses native code.
+## Build an Android APK
 
-1. Clone the repo, install dependencies, and download the model files (about 42 MB, sha256-checked, not stored in the repo).
+The `preview` build profile creates an APK for direct installation and sharing. You need Node.js 20+ and an [Expo account](https://expo.dev/signup).
 
-   ```sh
-   git clone https://github.com/yazinsai/tilawa-app.git
-   cd tilawa-app
-   npm ci
-   npm run fetch:model
-   ```
+```sh
+git clone https://github.com/pakmadrasa-ops/Tajweed-App.git
+cd Tajweed-App
+npm ci
+npx eas-cli login
+npx eas-cli build --platform android --profile preview
+```
 
-2. Build and run a development build: `npx expo run:ios` or `npx expo run:android`.
+On the first build, EAS may ask you to create or link an EAS project and configure Android signing credentials. When the build completes, use the build page's link to download and share the APK. The build automatically downloads the required model files.
 
-<a id="android-beta"></a>
-<details>
-<summary><strong>Try the Android closed test</strong></summary>
+## Run the app locally
 
-Join [the Android testers group](https://groups.google.com/g/tilawa-android-testers) first, then opt in on [Google Play](https://play.google.com/apps/testing/dev.tilawa.app).
+For local development, install Node.js 20+, Xcode and CocoaPods for iOS, or Android Studio for Android. Expo Go won't work because the engine uses native code.
 
-</details>
+```sh
+npm ci
+npm run fetch:model
+npx expo run:android
+```
+
+Use `npx expo run:ios` on macOS to build and run on iOS.
 
 <details>
 <summary><strong>Testing on a simulator without a microphone?</strong></summary>
@@ -113,7 +115,7 @@ Tested on Expo SDK 58 / React Native 0.88.
 ## What you get
 
 - **Recitation you can lift out.** `src/recite/` loads the model, records the mic and turns the SDK's events into React hooks.
-- **A full Mushaf.** All 604 Madani pages or one continuous scroll. The current word is highlighted and mistakes are underlined.
+- **A full IndoPak Mushaf.** Read page by page or in one continuous scroll. The current word is highlighted and mistakes are underlined.
 - **Hide mode.** Words stay hidden until they're recited, with hints when the reader gets stuck.
 - **Teacher mode.** Stops at a missed word so the reader can try again.
 - **Background listening.** An opt-in setting that keeps following with the phone locked. On Android, pause and resume sit on the lock screen.
@@ -130,7 +132,7 @@ Tested on Expo SDK 58 / React Native 0.88.
 
 [Reference](docs/reference.md) · [Known SDK issues](docs/sdk-findings.md) · [Checks](docs/reference.md#checks)
 
-Found a bug? [Open an issue](https://github.com/yazinsai/tilawa-app/issues/new) with your OS version, device, and steps to reproduce it.
+Found a bug? [Open an issue](https://github.com/pakmadrasa-ops/Tajweed-App/issues/new) with your OS version, device, and steps to reproduce it.
 
 ## License
 
